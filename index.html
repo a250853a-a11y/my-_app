@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI CLOSET COORD</title>
+    <style>
+        :root {
+            --primary: #ff6b81;
+            --teal: #1abc9c;
+            --bg: #f8f9fa;
+            --text: #2f3542;
+            --card-bg: #ffffff;
+            --border: #e4e7eb;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, "Hiragino Kaku Gothic ProN", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .site-section { display: none; }
+        .site-section.active { display: block; }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .action-btn:hover { background-color: #ff4757; }
+        .action-btn.secondary { background-color: #34495e; }
+        .action-btn.teal { background-color: var(--teal); }
+        .action-btn.teal:hover { background-color: #16a085; }
+
+        .select-group { display: flex; gap: 20px; margin-bottom: 25px; }
+        .select-box {
+            flex: 1; background: white; border: 2px solid var(--border);
+            padding: 20px; text-align: center; border-radius: 12px; cursor: pointer; font-size: 28px;
+        }
+        .select-box.selected { border-color: var(--primary); background-color: #fff0f2; }
+        .select-box span { display: block; font-size: 16px; margin-top: 5px; color: var(--text); }
+
+        .closet-item { text-align: center; border: 1px solid var(--border); border-radius: 8px; padding: 15px; }
+
+        .weather-panel {
+            background: #e8f4fd; padding: 10px 15px; border-radius: 8px;
+            font-weight: bold; display: flex; justify-content: space-between;
+        }
+        
+        .coord-image-box {
+            width: 100%;
+            height: 650px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            background-color: #e2e8f0;
+        }
+        
+        .coord-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            object-position: center; 
+        }
+
+        /* 🏷️ ショッピングタグ */
+        .shop-tag {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 10px 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-left: 4px solid var(--primary);
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.2s, background 0.2s;
+            z-index: 10;
+        }
+        .shop-tag:hover {
+            transform: scale(1.05);
+            background: #fff0f2;
+        }
+        .tag-title { font-size: 13px; font-weight: bold; color: #333; }
+        .tag-price { font-size: 15px; font-weight: bold; color: #e74c3c; }
+        .tag-action { font-size: 11px; color: var(--primary); font-weight: bold; margin-top: 2px; }
+
+        /* タグの位置バリエーション */
+        .pos-top-left { top: 25%; left: 10%; } 
+        .pos-top-right { top: 28%; right: 10%; } 
+        .pos-mid-left { top: 45%; left: 8%; }
+        .pos-bottom-right { bottom: 12%; right: 10%; } 
+        .pos-bottom-left { bottom: 15%; left: 10%; } 
+
+        .tag-owned-item {
+            position: absolute;
+            background: rgba(47, 53, 66, 0.85);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            z-index: 10;
+        }
+
+        /* 🔄 コーデ切り替えボタンのグループ */
+        .coord-switcher {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+        .switch-btn {
+            flex: 1;
+            padding: 12px 15px;
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .switch-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ❤️ お気に入りアイテムのレイアウト */
+        .fav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .fav-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        .fav-img-box {
+            height: 350px;
+            width: 100%;
+            background: #eee;
+        }
+        .fav-img-box img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .fav-info {
+            padding: 15px;
+        }
+        .fav-delete {
+            position: absolute;
+            top: 10px; right: 10px;
+            background: rgba(255,255,255,0.9);
+            border: none; border-radius: 50%;
+            width: 32px; height: 32px;
+            font-size: 16px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            color: #e74c3c;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: var(--card-bg); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            height: 70px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: #7f8c8d; cursor: pointer; border: none; background: none;
+            font-size: 14px; font-weight: bold;
+        }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 24px; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="switchPage('page-init')">👗 AI CLOSET COORD</div>
+    </header>
+
+    <main>
+
+        <!-- ① 初回設定画面 -->
+        <section id="page-init" class="site-section active">
+            <div class="card">
+                <h2>はじめに設定しましょう</h2>
+                <h3>性別</h3>
+                <div class="select-group">
+                    <div class="select-box selected" onclick="toggleSelect(this)">♀<span>女性</span></div>
+                    <div class="select-box" onclick="toggleSelect(this)">♂<span>男性</span></div>
+                </div>
+                <h3>好きなスタイルは？</h3>
+                <div class="select-group">
+                    <div class="select-box selected" onclick="toggleSelect(this)">⭐<span>カジュアル</span></div>
+                    <div class="select-box" onclick="toggleSelect(this)">👜<span>オフィス</span></div>
+                </div>
+                <button class="action-btn" onclick="switchPage('page-closet')">次へ ➔</button>
+            </div>
+        </section>
+
+        <!-- ② マイクローゼット画面 -->
+        <section id="page-closet" class="site-section">
+            <div class="card">
+                <h2>🗄️ マイクローゼット</h2>
+                <div class="grid-3col">
+                    <div class="closet-item card">👕<br>白のTシャツ</div>
+                    <div class="closet-item card">👖<br>ストレートデニム</div>
+                    <div class="closet-item card" style="border: 2px dashed var(--primary); color: var(--primary); cursor:pointer;">➕<br>追加</div>
+                </div>
+                <button class="action-btn secondary" style="margin-top:10px;">📷 写真で追加する</button>
+                <button class="action-btn" style="margin-top:20px;" onclick="switchPage('page-home')">設定完了 ✓</button>
+            </div>
+        </section>
+
+        <!-- ③ ホーム画面 -->
+        <section id="page-home" class="site-section">
+            <div class="card weather-panel">
+                <span>🌤️ 今日の天気：16℃ / 晴れ</span>
+                <span>スタイル: カジュアル</span>
+            </div>
+            
+            <div class="grid-2col">
+                <div>
+                    <div class="coord-image-box">
+                        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80" alt="手持ちのシンプル全身コーデ">
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>📋 今日は手持ちの服だけで全身コーデ！</h3>
+                        <p style="color: var(--teal); font-weight: bold;">🗄️ すべてクローゼットの服です</p>
+                        <p>・白のTシャツ <span style="color:var(--teal);">[所持]</span></p>
+                        <p>・ストレートデニム <span style="color:var(--teal);">[所持]</span></p>
+                    </div>
+                    <div class="card">
+                        <h3>💡 AIからのワンポイント</h3>
+                        <p style="color:#555; line-height: 1.6;">
+                            今日の最高気温は<b>16℃で日差しが届く晴れ</b>です！日中は白Tシャツとデニムのままでも快適に歩けますが、朝晩や日陰に入るとちょっと肌寒く感じるかも。<br>
+                            もしこれからお出かけするなら、サッと羽織れるアウターを1枚プラスするのが体温調節もしやすくておすすめです！下のボタンからおすすめの買い足しコーデが見られますよ。
+                        </p>
+                    </div>
+                    <button class="action-btn" onclick="switchPage('page-shop')">🛍️ 新しい服をプラスして見に行く</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🛍️ ④ ショッピング画面（複数提案＆お気に入り追加！） -->
+        <section id="page-shop" class="site-section">
+            <div class="card">
+                <h2>🛍️ プラスオン・コーディネート提案</h2>
+                <p style="color:#666; margin-bottom: 20px;">
+                    手持ちの服にアイテムを足した、いくつかの全身コーデをAIが作りました！気に入ったら保存してね。
+                </p>
+
+                <!-- 🔄 コーデをパチパチ切り替えるボタン -->
+                <div class="coord-switcher">
+                    <button id="nav-c1" class="switch-btn active" onclick="changeShopCoord(1)">🧥 コーデA：ジャケット</button>
+                    <button id="nav-c2" class="switch-btn" onclick="changeShopCoord(2)">🧶 コーデB：カーディガン</button>
+                    <button id="nav-c3" class="switch-btn" onclick="changeShopCoord(3)">🎒 コーデC：パーカー</button>
+                </div>
+                
+                <div class="grid-2col">
+                    <!-- 左側：全身写真＋購入タグ -->
+                    <div class="coord-image-box" id="shop-img-container">
+                         <!-- JavaScriptでここの中身（画像とタグ）が自動で切り替わります -->
+                    </div>
+
+                    <!-- 右側：解説＆お気に入りボタン -->
+                    <div>
+                        <div class="card" style="height: calc(100% - 110px); display:flex; flex-direction:column; justify-content:center;">
+                            <h3 id="coord-title">AIおすすめコーデ</h3>
+                            <p id="coord-desc" style="color:#555; line-height: 1.6; margin-bottom: 30px;"></p>
+                            
+                            <button class="action-btn teal" style="font-size: 18px;" onclick="addCurrentToFavorites()">
+                                ❤️ このコーデをお気に入りに保存
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ❤️ ⑤ お気に入り確認画面（新しく完成！） -->
+        <section id="page-favs" class="site-section">
+            <div class="card">
+                <h2>❤️ 保存したコーディネート</h2>
+                <p style="color:#666; margin-bottom: 20px;">ショップ画面で「お気に入りに保存」したコーデがここに集まります！</p>
+                
+                <!-- お気に入り一覧がココに出現する -->
+                <div class="fav-grid" id="fav-list-empty">
+                    <p style="color:#aaa; font-style:italic; text-align:center; grid-column: 1/-1; padding: 40px 0;">
+                        まだ保存されたコーディネートはありません。ショップ画面で❤️を押してみてね！
+                    </p>
+                </div>
+                <div class="fav-grid" id="fav-list-container"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 下部ナビゲーションバー -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchPage('page-home')">
+            <span class="nav-icon">🏠</span>ホーム
+        </button>
+        <button class="nav-item" onclick="switchPage('page-shop')">
+            <span class="nav-icon">🛍️</span>ショップ
+        </button>
+        <button class="nav-item" onclick="switchPage('page-favs')">
+            <span class="nav-icon">❤️</span>お気に入り
+        </button>
+        <button class="nav-item" onclick="switchPage('page-init')">
+            <span class="nav-icon">👤</span>マイページ
+        </button>
+    </nav>
+
+    <script>
+        // 🛍️ 3種類のコーディネートデータ
+        const coordData = {
+            1: {
+                title: "🧥 大人カジュアル・ジャケットスタイル",
+                desc: "手持ちの白Tとデニムに、きれいめなテーラードジャケットと厚底スニーカーをプラス。16℃の少し肌寒い風を防ぎつつ、街歩きにもぴったりな洗練されたスタイルです！",
+                img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
+                tags: `
+                    <div class="tag-owned-item" style="top: 48%; left: 35%;">👕👖 手持ちの服</div>
+                    <a href="https://zozo.jp" target="_blank" class="shop-tag pos-top-left">
+                        <span class="tag-title">🧥 テーラードジャケット</span>
+                        <span class="tag-price">¥8,900</span>
+                        <span class="tag-action">ZOZOで見る ➔</span>
+                    </a>
+                    <a href="https://www.uniqlo.com" target="_blank" class="shop-tag pos-bottom-right">
+                        <span class="tag-title">品良くキマる 👟 厚底スニーカー</span>
+                        <span class="tag-price">¥5,900</span>
+                        <span class="tag-action">UNIQLOで見る ➔</span>
+                    </a>
+                `
+            },
+            2: {
+                title: "🧶 ゆるふわ可愛いロングカーデスタイル",
+                desc: "さらっと羽織れるざっくり編みのロングカーディガンと、アクセントになるお洒落なレザーミニバッグをプラス。女の子らしい柔らかさを出しつつ、気温の変化にも対応できる王道モテコーデ！",
+                img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80",
+                tags: `
+                    <div class="tag-owned-item" style="top: 50%; left: 40%;">👕👖 手持ちの服</div>
+                    <a href="https://zozo.jp" target="_blank" class="shop-tag pos-top-right">
+                        <span class="tag-title">🧶 ざっくりロングカーデ</span>
+                        <span class="tag-price">¥6,400</span>
+                        <span class="tag-action">ZOZOで見る ➔</span>
+                    </a>
+                    <a href="https://zozo.jp" target="_blank" class="shop-tag pos-mid-left">
+                        <span class="tag-title">👜 高見えレザーミニバッグ</span>
+                        <span class="tag-price">¥3,900</span>
+                        <span class="tag-action">ZOZOで見る ➔</span>
+                    </a>
+                `
+            },
+            3: {
+                title: "🎒 元気いっぱいピクニックパーカーコーデ",
+                desc: "肌寒い風をシャットアウトするマウンテンパーカーと、たくさん歩いても疲れない高機能スポーツスニーカーをオン。アクティブに動きたい日や、アウトドアデートに抜群の組み合わせです！",
+                img: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=600&q=80",
+                tags: `
+                    <div class="tag-owned-item" style="top: 45%; left: 30%;">👕👖 手持ちの服</div>
+                    <a href="https://zozo.jp" target="_blank" class="shop-tag pos-top-left">
+                        <span class="tag-title">🎒 マウンテンパーカー</span>
+                        <span class="tag-price">¥7,800</span>
+                        <span class="tag-action">ZOZOで見る ➔</span>
+                    </a>
+                    <a href="https://www.uniqlo.com" target="_blank" class="shop-tag pos-bottom-left">
+                        <span class="tag-title">軽くて走れる 👟 スポカジスニーカー</span>
+                        <span class="tag-price">¥6,800</span>
+                        <span class="tag-action">UNIQLOで見る ➔</span>
+                    </a>
+                `
+            }
+        };
+
+        let currentCoordId = 1; // 今見ているショップのコーデ番号
+        let favoriteCoords = []; // お気に入りリストを保存する配列
+
+        // 画面を切り替える関数
+        function switchPage(pageId) {
+            const sections = document.querySelectorAll('.site-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            
+            if(pageId === 'page-home') navItems[0].classList.add('active');
+            if(pageId === 'page-shop') {
+                navItems[1].classList.add('active');
+                changeShopCoord(currentCoordId); // ショップを開いた時に現在のコーデを読み込む
+            }
+            if(pageId === 'page-favs') {
+                navItems[2].classList.add('active');
+                renderFavorites(); // お気に入り画面を開いた時にリストを作る
+            }
+            if(pageId === 'page-init') navItems[3].classList.add('active');
+
+            window.scrollTo(0, 0);
+        }
+
+        // ショップ画面でコーデを切り替える関数
+        function changeShopCoord(id) {
+            currentCoordId = id;
+            
+            // ボタンの見た目（アクティブ状態）を切り替える
+            for(let i=1; i<=3; i++) {
+                document.getElementById(`nav-c${i}`).classList.remove('active');
+            }
+            document.getElementById(`nav-c${id}`).classList.add('active');
+
+            // 写真・タグ・説明文をデータに合わせて入れ替える
+            const data = coordData[id];
+            document.getElementById('coord-title').innerText = data.title;
+            document.getElementById('coord-desc').innerText = data.desc;
+            
+            document.getElementById('shop-img-container').innerHTML = `
+                <img src="${data.img}" alt="Coord Image">
+                ${data.tags}
+            `;
+        }
+
+        // ❤️ お気に入りに保存する処理
+        function addCurrentToFavorites() {
+            // すでに保存されていたらガードする
+            if (favoriteCoords.includes(currentCoordId)) {
+                alert("このコーディネートはすでにお気に入りに保存されています！");
+                return;
+            }
+            
+            favoriteCoords.push(currentCoordId);
+            alert("❤️ このコーデをお気に入りに保存しました！下の「お気に入り」タブからいつでも確認できます。");
+        }
+
+        // ❤️ お気に入りリストを画面に描き出す処理
+        function renderFavorites() {
+            const container = document.getElementById('fav-list-container');
+            const emptyMsg = document.getElementById('fav-list-empty');
+            
+            container.innerHTML = ""; // 一回きれいにリセット
+
+            if (favoriteCoords.length === 0) {
+                emptyMsg.style.display = "block";
+                return;
+            }
+            
+            emptyMsg.style.display = "none";
+
+            // 保存されている番号のカードを順番に作っていく
+            favoriteCoords.forEach(id => {
+                const data = coordData[id];
+                const card = document.createElement('div');
+                card.className = 'fav-card';
+                card.innerHTML = `
+                    <button class="fav-delete" onclick="removeFavorite(${id})">✕</button>
+                    <div class="fav-img-box">
+                        <img src="${data.img}">
+                    </div>
+                    <div class="fav-info">
+                        <h4>${data.title}</h4>
+                        <p style="font-size:12px; color:#666;">${data.desc.substring(0, 45)}...</p>
+                        <button class="action-btn" style="padding: 6px; font-size:12px; margin-top:5px;" onclick="switchPage('page-shop'); changeShopCoord(${id});">🔍 詳細・ショップを見る</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ❤️ お気に入りから削除する処理
+        function removeFavorite(id) {
+            favoriteCoords = favoriteCoords.filter(favId => favId !== id);
+            renderFavorites();
+        }
+
+        function toggleSelect(element) {
+            const siblings = element.parentNode.children;
+            for (let sibling of siblings) {
+                sibling.classList.remove('selected');
+            }
+            element.classList.add('selected');
+        }
+
+        // アプリ起動時に、最初のコーデ1を表示させておく
+        changeShopCoord(1);
+    </script>
+</body>
+</html>
